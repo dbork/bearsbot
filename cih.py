@@ -1,7 +1,7 @@
 home = "./"
 
-execfile(home + "wcards.py")
-execfile(home + "bcards.py")
+exec(open(home + "wcards.py").read())
+exec(open(home + "bcards.py").read())
 
 def cihSetup(host):
     players = [host]
@@ -20,7 +20,7 @@ def cihSetup(host):
         for line in temp:
             line = string.rstrip(line)
             line = string.split(line)
-            print line
+            print(line)
 
             if (line[0] == "PING"):
                 s.send("PONG %s\r\n" % line[1])

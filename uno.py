@@ -40,7 +40,7 @@ def stateColor(color):
         c = "\x0300,06purple\x03"
     if color == 'w':
         c = "\x0300,14wild\x03"
-    s.send("PRIVMSG %s :The current color is %s. \r\n" % (CHAN, c))
+    s.send(("PRIVMSG %s :The current color is %s. \r\n" % (CHAN, c)).encode())
 
 def stateFalseColor(color):
     c = ""
@@ -58,29 +58,29 @@ def stateFalseColor(color):
         c = "\x0300,06purple\x03"
     if color == 'w':
         c = "\x0300,14wild\x03"
-    s.send("PRIVMSG %s :The current false color is %s. \r\n" % (CHAN, c))
+    s.send(("PRIVMSG %s :The current false color is %s. \r\n" % (CHAN, c)).encode())
 
 def stateHandSizes(players, handlist):
-    s.send("PRIVMSG %s :Hand sizes are: \r\n" % CHAN)
+    s.send(("PRIVMSG %s :Hand sizes are: \r\n" % CHAN).encode())
     for i in range(len(players)):
-        s.send("PRIVMSG %s :%s: %d cards " \
-               "\r\n" % (CHAN, players[i], len(handlist[i])))
+        s.send(("PRIVMSG %s :%s: %d cards " \
+               "\r\n" % (CHAN, players[i], len(handlist[i]))).encode())
 
 def colorChoice(chooser):
     readbuffer = ""
     
     while 1:
-        readbuffer = readbuffer + s.recv(1024)
-        temp = string.split(readbuffer, "\n")
+        readbuffer = readbuffer + s.recv(1024).decode()
+        temp = readbuffer.split("\n")
         readbuffer = temp.pop()
 
         for line in temp:
-            line = string.rstrip(line)
-            line = string.split(line)
-            print line
+            line = line.rstrip()
+            line = line.split()
+            print(line)
 
             if (line[0] == "PING"):
-                s.send("PONG %s\r\n" % line[1])
+                s.send(("PONG %s\r\n" % line[1]).encode())
             elif 'PRIVMSG' in line:
                 user = line[0].lstrip(':')
                 user = user.split('!')[0]
@@ -103,25 +103,25 @@ def colorChoice(chooser):
 
 def wincon(players, handlist):
     if len(handlist[0]) == 0:
-        s.send("PRIVMSG %s :%s has won the game! They are eaten by " \
-               "bears as congratulations! \r\n" % (CHAN, players[0]))
+        s.send(("PRIVMSG %s :%s has won the game! They are eaten by " \
+               "bears as congratulations! \r\n" % (CHAN, players[0])).encode())
         return True
     return False
 
 def chooseOne(handlist, players):
     readbuffer = ""
     while 1:
-        readbuffer = readbuffer + s.recv(1024)
-        temp = string.split(readbuffer, "\n")
+        readbuffer = readbuffer + s.recv(1024).decode()
+        temp = readbuffer.split("\n")
         readbuffer = temp.pop()
 
         for line in temp:
-            line = string.rstrip(line)
-            line = string.split(line)
-            print line
+            line = line.rstrip()
+            line = line.split()
+            print(line)
 
             if (line[0] == "PING"):
-                s.send("PONG %s\r\n" % line[1])
+                s.send(("PONG %s\r\n" % line[1]).encode())
             elif 'PRIVMSG' in line:
                 user = line[0].lstrip(':')
                 user = user.split('!')[0]
@@ -143,25 +143,25 @@ def isAggressive(move):
     return False
     
 def selfPenalize(handlist, players):
-    s.send("PRIVMSG %s :String together a penalty to apply to yourself. " \
+    s.send(("PRIVMSG %s :String together a penalty to apply to yourself. " \
            "The first card can be anything offensive. Type done when" \
-           " finished.\r\n" % CHAN)
+           " finished.\r\n" % CHAN).encode())
     selfPen = []
     last = ""
     falseColor = 'p'
     readbuffer = ""
     while 1:
-        readbuffer = readbuffer + s.recv(1024)
-        temp = string.split(readbuffer, "\n")
+        readbuffer = readbuffer + s.recv(1024).decode()
+        temp = readbuffer.split("\n")
         readbuffer = temp.pop()
 
         for line in temp:
-            line = string.rstrip(line)
-            line = string.split(line)
-            print line
+            line = line.rstrip()
+            line = line.split()
+            print(line)
 
             if (line[0] == "PING"):
-                s.send("PONG %s\r\n" % line[1])
+                s.send(("PONG %s\r\n" % line[1]).encode())
             elif 'PRIVMSG' in line:
                 user = line[0].lstrip(':')
                 user = user.split('!')[0]
@@ -171,8 +171,8 @@ def selfPenalize(handlist, players):
                     return selfPen
                 if user == players[0] and cardloc + 1:
                     if move[:-1] == "exe":
-                        s.send("PRIVMSG %s :Play an additional card."
-                               "\r\n" % CHAN)
+                        s.send(("PRIVMSG %s :Play an additional card."
+                               "\r\n" % CHAN).encode())
                         falseColor = 'p'
                     elif isAggressive(move) or move[:-1] == "bpl" \
                        or move[:-1] == "shld" or move[:-1] == "th" \
@@ -182,8 +182,8 @@ def selfPenalize(handlist, players):
                             last = handlist[0][cardloc]
                             handlist[0] = handlist[0][0:cardloc] + \
                                           handlist[0][cardloc + 1:]
-                            s.send("PRIVMSG %s :Choose the false color." \
-                                   " \r\n" % CHAN)
+                            s.send(("PRIVMSG %s :Choose the false color." \
+                                   " \r\n" % CHAN).encode())
                             falseColor = colorChoice(user)
 
                             if move[:-1] != "shld":
@@ -193,8 +193,8 @@ def selfPenalize(handlist, players):
                                 if wincon(players, handlist):
                                     return "ocanada", cardloc, color, handlist, players, luck, shield, myxomatosis, oubliette, queue, qtime, discard, penalty
 
-                                s.send("PRIVMSG %s :Choose one additional " \
-                                       "discard \r\n" % CHAN)
+                                s.send(("PRIVMSG %s :Choose one additional " \
+                                       "discard \r\n" % CHAN).encode())
                                 suppLoc = chooseOne(handlist, players)
                                 handlist[0] = handlist[0][0:suppLoc] + handlist[0][suppLoc + 1:]
                                 selfPen = selfPen + [handlist[0][suppLoc]]
@@ -203,21 +203,21 @@ def selfPenalize(handlist, players):
                                 selfPen = selfPen + [players[0]]
 
                             if move[:-1] == "shld":
-                                s.send("PRIVMSG %s :%s's shield deflected the"\
-                                       " penalty! \r\n" % (CHAN, players[0]))
+                                s.send(("PRIVMSG %s :%s's shield deflected the"\
+                                       " penalty! \r\n" % (CHAN, players[0])).encode())
 
                                 
-                            s.send("PRIVMSG %s :Self-penalty is %s " \
-                                   "\r\n" % (CHAN, ' '.join(selfPen)))
+                            s.send(("PRIVMSG %s :Self-penalty is %s " \
+                                   "\r\n" % (CHAN, ' '.join(selfPen))).encode())
                             if wincon(players, handlist):
                                 return ["ocanada"]
                             shownHand = handlist[0]
                             shownHand = ' '.join(shownHand)
                             stateFalseColor(falseColor)
-                            s.send("PRIVMSG %s :Your hand is %s " \
-                                   "\r\n" % (players[0], shownHand))
-                            s.send("PRIVMSG %s :%s, what is your next card? " \
-                                   "\r\n" % (CHAN, players[0]))
+                            s.send(("PRIVMSG %s :Your hand is %s " \
+                                   "\r\n" % (players[0], shownHand)).encode())
+                            s.send(("PRIVMSG %s :%s, what is your next card? " \
+                                   "\r\n" % (CHAN, players[0])).encode())
 
 
                         elif move[-1:] == falseColor or falseColor == 'p' or \
@@ -233,8 +233,8 @@ def selfPenalize(handlist, players):
                                 if wincon(players, handlist):
                                     return "ocanada", cardloc, color, handlist, players, luck, shield, myxomatosis, oubliette, queue, qtime, discard, penalty
 
-                                s.send("PRIVMSG %s :Choose one additional " \
-                                       "discard \r\n" % CHAN)
+                                s.send(("PRIVMSG %s :Choose one additional " \
+                                       "discard \r\n" % CHAN).encode())
                                 suppLoc = chooseOne(handlist, players)
                                 selfPen = selfPen + [handlist[0][suppLoc]]
 
@@ -242,21 +242,21 @@ def selfPenalize(handlist, players):
                                 selfPen = selfPen + [players[0]]
 
                             if move[:-1] == "shld":
-                                s.send("PRIVMSG %s :%s's shield deflected the"\
-                                       " penalty! \r\n" % (CHAN, players[0]))
+                                s.send(("PRIVMSG %s :%s's shield deflected the"\
+                                       " penalty! \r\n" % (CHAN, players[0])).encode())
 
                                 
-                            s.send("PRIVMSG %s :Self-penalty is %s " \
-                                   "\r\n" % (CHAN, ' '.join(selfPen)))
+                            s.send(("PRIVMSG %s :Self-penalty is %s " \
+                                   "\r\n" % (CHAN, ' '.join(selfPen))).encode())
                             if wincon(players, handlist):
                                 return ["ocanada"]
                             shownHand = handlist[0]
                             shownHand = ' '.join(shownHand)
                             stateFalseColor(falseColor)
-                            s.send("PRIVMSG %s :Your hand is %s " \
-                                   "\r\n" % (players[0], shownHand))
-                            s.send("PRIVMSG %s :%s, what is your next card? " \
-                                   "\r\n" % (CHAN, players[0]))
+                            s.send(("PRIVMSG %s :Your hand is %s " \
+                                   "\r\n" % (players[0], shownHand)).encode())
+                            s.send(("PRIVMSG %s :%s, what is your next card? " \
+                                   "\r\n" % (CHAN, players[0])).encode())
 
                         elif move[-1:] == 'p':
                             last = handlist[0][cardloc]
@@ -270,8 +270,8 @@ def selfPenalize(handlist, players):
                                 if wincon(players, handlist):
                                     return "ocanada", cardloc, color, handlist, players, luck, shield, myxomatosis, oubliette, queue, qtime, discard, penalty
 
-                                s.send("PRIVMSG %s :Choose one additional " \
-                                       "discard \r\n" % CHAN)
+                                s.send(("PRIVMSG %s :Choose one additional " \
+                                       "discard \r\n" % CHAN).encode())
                                 suppLoc = chooseOne(handlist, players)
                                 selfPen = selfPen + [handlist[0][suppLoc]]
 
@@ -279,27 +279,27 @@ def selfPenalize(handlist, players):
                                 selfPen = selfPen + [players[0]]
 
                             if move[:-1] == "shld":
-                                s.send("PRIVMSG %s :%s's shield deflected the"\
-                                       " penalty! \r\n" % (CHAN, players[0]))
+                                s.send(("PRIVMSG %s :%s's shield deflected the"\
+                                       " penalty! \r\n" % (CHAN, players[0])).encode())
 
                                 
-                            s.send("PRIVMSG %s :Self-penalty is %s " \
-                                   "\r\n" % (CHAN, ' '.join(selfPen)))
+                            s.send(("PRIVMSG %s :Self-penalty is %s " \
+                                   "\r\n" % (CHAN, ' '.join(selfPen))).encode())
                             if wincon(players, handlist):
                                 return ["ocanada"]
                             shownHand = handlist[0]
                             shownHand = ' '.join(shownHand)
                             stateFalseColor(falseColor)
-                            s.send("PRIVMSG %s :Your hand is %s " \
-                                   "\r\n" % (players[0], shownHand))
-                            s.send("PRIVMSG %s :%s, what is your next card? " \
-                                   "\r\n" % (CHAN, players[0]))
+                            s.send(("PRIVMSG %s :Your hand is %s " \
+                                   "\r\n" % (players[0], shownHand)).encode())
+                            s.send(("PRIVMSG %s :%s, what is your next card? " \
+                                   "\r\n" % (CHAN, players[0])).encode())
 
 
                         else:
-                            s.send("PRIVMSG %s :Invalid move. \r\n" % CHAN)
+                            s.send(("PRIVMSG %s :Invalid move. \r\n" % CHAN).encode())
                     else:
-                        s.send("PRIVMSG %s :Invalid move. \r\n" % CHAN)
+                        s.send(("PRIVMSG %s :Invalid move. \r\n" % CHAN).encode())
                     
 def plagueLower(bplLoc, hand):
     for i in range(bplLoc, -1, -1):
@@ -374,7 +374,7 @@ def penalize (players, handlist, penalty, luck, oubliette, myxomatosis, lovers):
             ignoreNext = False
             
         elif stripCard(penalty[badThing])[:-1] == "d2":
-            s.send("PRIVMSG %s :%s drew two cards! \r\n" % (CHAN, players[0]))
+            s.send(("PRIVMSG %s :%s drew two cards! \r\n" % (CHAN, players[0])).encode())
             handlist[0] = handlist[0] + [draw(luck)]
             if luck[0] > 0:
                 luck[0] = luck[0] - 1
@@ -387,8 +387,8 @@ def penalize (players, handlist, penalty, luck, oubliette, myxomatosis, lovers):
                 luck[0] = luck[0] + 1
 
         elif stripCard(penalty[badThing])[:-1] == "grr":
-            s.send("PRIVMSG %s :%s recieved a groundswell of support! "\
-                   "\r\n" % (CHAN, players[0]))
+            s.send(("PRIVMSG %s :%s recieved a groundswell of support! "\
+                   "\r\n" % (CHAN, players[0])).encode())
             luck[0] = luck[0] + 4
             handlist[0] = handlist[0] + [draw(luck)]
             if luck[0] > 0:
@@ -402,8 +402,8 @@ def penalize (players, handlist, penalty, luck, oubliette, myxomatosis, lovers):
                 luck[0] = luck[0] + 1
                 
         elif stripCard(penalty[badThing])[:-1] == "d3":
-            s.send("PRIVMSG %s :%s drew three cards! "\
-                   "\r\n" % (CHAN, players[0]))
+            s.send(("PRIVMSG %s :%s drew three cards! "\
+                   "\r\n" % (CHAN, players[0])).encode())
             handlist[0] = handlist[0] + [draw(luck)]
             if luck[0] > 0:
                 luck[0] = luck[0] - 1
@@ -421,8 +421,8 @@ def penalize (players, handlist, penalty, luck, oubliette, myxomatosis, lovers):
                 luck[0] = luck[0] + 1
                 
         elif stripCard(penalty[badThing])[:-1] == "d4":
-            s.send("PRIVMSG %s :%s drew four cards! "\
-                   "\r\n" % (CHAN, players[0]))
+            s.send(("PRIVMSG %s :%s drew four cards! "\
+                   "\r\n" % (CHAN, players[0])).encode())
             handlist[0] = handlist[0] + [draw(luck)]
             if luck[0] > 0:
                 luck[0] = luck[0] - 1
@@ -445,8 +445,8 @@ def penalize (players, handlist, penalty, luck, oubliette, myxomatosis, lovers):
                 luck[0] = luck[0] + 1
 
         elif stripCard(penalty[badThing])[:-1] == "d4i":
-            s.send("PRIVMSG %s :%s drew four cards! "\
-                   "\r\n" % (CHAN, players[0]))
+            s.send(("PRIVMSG %s :%s drew four cards! "\
+                   "\r\n" % (CHAN, players[0])).encode())
             replicant = draw(luck)
             handlist[0] = handlist[0] + ([replicant] * 4)
             if luck[0] > 0:
@@ -467,8 +467,8 @@ def penalize (players, handlist, penalty, luck, oubliette, myxomatosis, lovers):
                 luck[0] = luck[0] + 1
 
         elif stripCard(penalty[badThing])[:-1] == "BEARS":
-            s.send("PRIVMSG %s :GRAAH! %s was viciously mauled by a BEARS!"\
-                   "\r\n" % (CHAN, players[0]))
+            s.send(("PRIVMSG %s :GRAAH! %s was viciously mauled by a BEARS!"\
+                   "\r\n" % (CHAN, players[0])).encode())
             handlist[0] = handlist[0] + [draw(luck)]
             if luck[0] > 0:
                 luck[0] = luck[0] - 1
@@ -500,25 +500,25 @@ def penalize (players, handlist, penalty, luck, oubliette, myxomatosis, lovers):
                           handlist[0][rand + 1:]
 
         elif stripCard(penalty[badThing])[:-1] == "wht":
-            s.send("PRIVMSG %s :%s is afflicted with myxomatosis!"\
-                   "\r\n" % (CHAN, players[0]))
+            s.send(("PRIVMSG %s :%s is afflicted with myxomatosis!"\
+                   "\r\n" % (CHAN, players[0])).encode())
             colors = ['b', 'r', 'g', 'y', 'w', 'k', 'p']
             i = colors.index(penalty[badThing][-2])
             myxomatosis[0][i] = myxomatosis[0][i] + 2
 
         elif stripCard(penalty[badThing])[:-1] == "ou":
-            s.send("PRIVMSG %s :%s is trapped in the oubliette!"\
-                   "\r\n" % (CHAN, players[0]))
+            s.send(("PRIVMSG %s :%s is trapped in the oubliette!"\
+                   "\r\n" % (CHAN, players[0])).encode())
             oubliette[0] = oubliette[0] + 3
 
         elif stripCard(penalty[badThing])[:-1] == "bpl":
-            s.send("PRIVMSG %s :%s has contracted the bubonic plague!"\
-                   "\r\n" % (CHAN, players[0]))
+            s.send(("PRIVMSG %s :%s has contracted the bubonic plague!"\
+                   "\r\n" % (CHAN, players[0])).encode())
             handlist[0] = handlist[0] + [penalty[badThing]]
 
         elif stripCard(penalty[badThing])[:-1] == "dre":
-            s.send("PRIVMSG %s :%s is overcome with a horrible sense of "\
-                   "dread! \r\n" % (CHAN, players[0]))
+            s.send(("PRIVMSG %s :%s is overcome with a horrible sense of "\
+                   "dread! \r\n" % (CHAN, players[0])).encode())
             for index in range(len(handlist[0])):
                 if handlist[0][index] == "\x0300,14w\x03":
                     handlist[0][index] = "\x030%s,%s%s1%s\x03" \
@@ -573,8 +573,8 @@ def penalize (players, handlist, penalty, luck, oubliette, myxomatosis, lovers):
                     
 
         elif stripCard(penalty[badThing])[:-1] == "wow":
-            s.send("PRIVMSG %s :%s is hit by a will-o'-the-wisp!"\
-                   "\r\n" % (CHAN, players[0]))
+            s.send(("PRIVMSG %s :%s is hit by a will-o'-the-wisp!"\
+                   "\r\n" % (CHAN, players[0])).encode())
             for index in range(len(handlist[0])):
                 if list(handlist[0][index])[-2] != 'k' and \
                    list(handlist[0][index])[-2] != 'w' and \
@@ -587,8 +587,8 @@ def penalize (players, handlist, penalty, luck, oubliette, myxomatosis, lovers):
                     handlist[0][index] = ''.join(temp)
 
         elif stripCard(penalty[badThing])[:-1] == "ccd":
-            s.send("PRIVMSG %s :%s's colony collapsed!"\
-                   "\r\n" % (CHAN, players[0]))
+            s.send(("PRIVMSG %s :%s's colony collapsed!"\
+                   "\r\n" % (CHAN, players[0])).encode())
             for index in range(len(handlist[0])):
                 rand = random.randint(1, 7)
                 temp = list(handlist[0][index])
@@ -636,8 +636,8 @@ def penalize (players, handlist, penalty, luck, oubliette, myxomatosis, lovers):
                     handlist[0][index] = ''.join(temp)
                     
         elif stripCard(penalty[badThing])[:-1] == "ntrl":
-            s.send("PRIVMSG %s :A heavenly rain falls!"\
-                   "\r\n" % CHAN)
+            s.send(("PRIVMSG %s :A heavenly rain falls!"\
+                   "\r\n" % CHAN).encode())
             for index in range(len(handlist[0])):
                 if stripCard(handlist[0][index])[:-1] == "d2" or \
                    stripCard(handlist[0][index])[:-1] == "d3" or \
@@ -663,16 +663,16 @@ def penalize (players, handlist, penalty, luck, oubliette, myxomatosis, lovers):
                         luck[0] = luck[0] + 1
                     
         elif stripCard(penalty[badThing])[:-1] == "frst":
-            s.send("PRIVMSG %s :A hail of meteors falls from the sky, "\
-                   "igniting massive firestorms! \r\n" % CHAN)
+            s.send(("PRIVMSG %s :A hail of meteors falls from the sky, "\
+                   "igniting massive firestorms! \r\n" % CHAN).encode())
             handlist[0] = handlist[0] + (3 * [penalty[badThing + 1]])
             ignoreNext = True
 #            penalty = penalty[0:badThing + 1] + \
 #                      penalty[badThing + 2:]
                 
         elif stripCard(penalty[badThing])[:-1] == "th":
-            s.send("PRIVMSG %s :%s trades hands with %s! "\
-                   "\r\n" % (CHAN, players[0], penalty[badThing + 1]))
+            s.send(("PRIVMSG %s :%s trades hands with %s! "\
+                   "\r\n" % (CHAN, players[0], penalty[badThing + 1])).encode())
             temp = handlist[0]
             handlist[0] = handlist[players.index(penalty[badThing + 1])]
             handlist[players.index(penalty[badThing + 1])] = temp
@@ -682,68 +682,69 @@ def penalize (players, handlist, penalty, luck, oubliette, myxomatosis, lovers):
             shownHand = handlist[tradee]
             shownHand = ' '.join(shownHand)
                             
-            s.send("PRIVMSG %s :Your hand is %s " \
-                   "\r\n" % (players[tradee], shownHand))
+            s.send(("PRIVMSG %s :Your hand is %s " \
+                   "\r\n" % (players[tradee], shownHand)).encode())
 
             ignoreNext = True
 #            penalty = penalty[0:badThing + 1] + \
 #                      penalty[badThing + 2:]
 
         elif stripCard(penalty[badThing])[:-1] == "dbl":
-            s.send("PRIVMSG %s :The rest of the penalties are doubled!"\
-                   "\r\n" % CHAN)
+            s.send(("PRIVMSG %s :The rest of the penalties are doubled!"\
+                   "\r\n" % CHAN).encode())
             handlist, luck, oubliette, myxomatosis, lovers = penalize(players, handlist, penalty[badThing + 1:], luck, oubliette, myxomatosis, lovers)
 
         elif stripCard(penalty[badThing])[:-1] == "drde":
-            s.send("PRIVMSG %s :%s was revealed! \r\n"\
-                   "" % (CHAN, players[0]))
-            s.send("PRIVMSG %s :%s's hand is %s! "\
-                   "\r\n" % (CHAN, players[0], ' '.join(handlist[0])))
+            s.send(("PRIVMSG %s :%s was revealed! \r\n"\
+                   "" % (CHAN, players[0])).encode())
+            s.send(("PRIVMSG %s :%s's hand is %s! "\
+                   "\r\n" % (CHAN, players[0], ' '.join(handlist[0]))).encode())
 
         elif stripCard(penalty[badThing])[:-1] == "her":
             quote = herringFacts[random.randint(0, len(herringFacts) - 1)]
-            s.send("PRIVMSG %s :%s \r\n" % (CHAN, quote))                
+            s.send(("PRIVMSG %s :%s \r\n" % (CHAN, quote)).encode())
 
         elif stripCard(penalty[badThing])[:-1] == "luv":
             if lovers == []:
-                s.send("PRIVMSG %s :%s is in love! \r\n"\
-                       "" % (CHAN, players[0]))
+                s.send(("PRIVMSG %s :%s is in love! \r\n"\
+                       "" % (CHAN, players[0])).encode())
                 lovers = lovers + [players[0]]
-                s.send("PRIVMSG %s :The love was passed on! \r\n"\
-                       "" % CHAN)
+                s.send(("PRIVMSG %s :The love was passed on! \r\n"\
+                       "" % CHAN).encode())
+                # TODO: breaks for one-player debug games
                 handlist[1] = handlist[1] + [penalty[badThing]]
-                s.send("PRIVMSG %s :Your hand is %s \r\n"\
-                       "" % (players[1], ' '.join(handlist[1])))
+                s.send(("PRIVMSG %s :Your hand is %s \r\n"\
+                       "" % (players[1], ' '.join(handlist[1]))).encode())
             elif len(lovers) == 1:
                 if players[0] == lovers[0]:
-                    s.send("PRIVMSG %s :You are already in the Love "\
-                           "Canal, silly. \r\n" % CHAN)
-                    s.send("PRIVMSG %s :The love was passed on! \r\n"\
-                           "" % CHAN)
+                    s.send(("PRIVMSG %s :You are already in the Love "\
+                           "Canal, silly. \r\n" % CHAN).encode())
+                    s.send(("PRIVMSG %s :The love was passed on! \r\n"\
+                           "" % CHAN).encode())
                     handlist[1] = handlist[1] + [penalty[badThing]]
-                    s.send("PRIVMSG %s :Your hand is %s \r\n"\
-                           "" % (players[1], ' '.join(handlist[1])))
+                    s.send(("PRIVMSG %s :Your hand is %s \r\n"\
+                           "" % (players[1], ' '.join(handlist[1]))).encode())
                 else:
                     lovers = lovers + [players[0]]                
-                    s.send("PRIVMSG %s :%s and %s are in the Love Canal! \r\n"\
-                           "" % (CHAN, lovers[0], lovers[1]))
+                    s.send(("PRIVMSG %s :%s and %s are in the Love Canal! \r\n"\
+                           "" % (CHAN, lovers[0], lovers[1])).encode())
                     otherIndex = players.index(lovers[0])
                     colors = ['b', 'r', 'g', 'y', 'w', 'k', 'p']
                     for i in range(len(colors)):
                         if myxomatosis[0][i] < myxomatosis[otherIndex][i]:
                             myxomatosis[0][i] = myxomatosis[otherIndex][i]
-                            s.send("PRIVMSG %s :Myxomatosis spreads to %s! " \
-                            "\r\n" % (CHAN, lovers[1]))
+                            s.send(("PRIVMSG %s :Myxomatosis spreads to %s! " \
+                            "\r\n" % (CHAN, lovers[1])).encode())
                         if myxomatosis[0][i] > myxomatosis[otherIndex][i]:
                             myxomatosis[otherIndex][i] = myxomatosis[0][i]
-                            s.send("PRIVMSG %s :Myxomatosis spreads to %s! " \
-                            "\r\n" % (CHAN, lovers[0]))
+                            s.send(("PRIVMSG %s :Myxomatosis spreads to %s! " \
+                            "\r\n" % (CHAN, lovers[0])).encode())
 #                    if isPlagued(handlist, 0) and  \
 #                       not isPlauged(handlist, otherIndex):
 #                        handlist[otherIndex] = handlist[otherIndex]
             else:
-                s.send("PRIVMSG %s :%s, the Love Canal is full. Please wait "\
-                       "your turn.\r\n" % (CHAN, players[0]))
+                s.send(("PRIVMSG %s :%s, the Love Canal is full. Please wait "\
+                       "your turn.\r\n" % (CHAN, players[0])).encode())
 
         time.sleep(1)
             
@@ -752,8 +753,8 @@ def penalize (players, handlist, penalty, luck, oubliette, myxomatosis, lovers):
 def loveCheck(players, handlist, luck, shield, oubliette, myxomatosis, lovers):
     while len(lovers) == 2:
         if players[0] == lovers[1]:
-            s.send("PRIVMSG %s :%s is in the Love Canal! "\
-                   "\r\n" % (CHAN, players[0]))
+            s.send(("PRIVMSG %s :%s is in the Love Canal! "\
+                   "\r\n" % (CHAN, players[0])).encode())
             colors = ['b', 'r', 'g', 'y', 'w', 'k', 'p']
             for i in range(len(colors)):
                 if myxomatosis[0][i] > 0:
@@ -767,24 +768,24 @@ def loveCheck(players, handlist, luck, shield, oubliette, myxomatosis, lovers):
             myxomatosis = myxomatosis[1:] + [myxomatosis[0]]
 
         elif players[0] == lovers[0]:
-            s.send("PRIVMSG %s :Welcome to the Love Canal, %s and %s. "\
-                   "\r\n" % (CHAN, lovers[0], lovers[1]))
-            s.send("PRIVMSG %s :Here, you will play a game used by lovers "\
+            s.send(("PRIVMSG %s :Welcome to the Love Canal, %s and %s. "\
+                   "\r\n" % (CHAN, lovers[0], lovers[1])).encode())
+            s.send(("PRIVMSG %s :Here, you will play a game used by lovers "\
                    "everywhere to show their undying devotion to " \
-                   "one another. \r\n" % CHAN)
-            s.send("PRIVMSG %s :The rules are as follows: "\
-                   "\r\n" % CHAN)
-            s.send("PRIVMSG %s :Both players will play a card from their "\
-                   "hands.\r\n" % CHAN)
-            s.send("PRIVMSG %s :If both pick a passive card, both are "\
-                   "released. \r\n" % CHAN)
-            s.send("PRIVMSG %s :If one picks an aggresive card, its penalty "\
+                   "one another. \r\n" % CHAN).encode())
+            s.send(("PRIVMSG %s :The rules are as follows: "\
+                   "\r\n" % CHAN).encode())
+            s.send(("PRIVMSG %s :Both players will play a card from their "\
+                   "hands.\r\n" % CHAN).encode())
+            s.send(("PRIVMSG %s :If both pick a passive card, both are "\
+                   "released. \r\n" % CHAN).encode())
+            s.send(("PRIVMSG %s :If one picks an aggresive card, its penalty "\
                    "is applied to the other. Both are freed, but " \
                    "the attacked party, their love sadly unrequited, will "\
-                   "return shortly to try again.\r\n" % CHAN)
-            s.send("PRIVMSG %s :If both pick an aggresive card, both will "\
+                   "return shortly to try again.\r\n" % CHAN).encode())
+            s.send(("PRIVMSG %s :If both pick an aggresive card, both will "\
                    "be penalized, and neither will be freed; they "\
-                   "will try to find love again next turn. \r\n" % CHAN)
+                   "will try to find love again next turn. \r\n" % CHAN).encode())
 
             colors = ['b', 'r', 'g', 'y', 'w', 'k', 'p']
             for i in range(len(colors)):
@@ -793,8 +794,8 @@ def loveCheck(players, handlist, luck, shield, oubliette, myxomatosis, lovers):
             
             otherLoc = players.index(lovers[1])
             
-            s.send("PRIVMSG %s :%s, what will you choose? " \
-                   "\r\n" % (CHAN, lovers[0]))
+            s.send(("PRIVMSG %s :%s, what will you choose? " \
+                   "\r\n" % (CHAN, lovers[0])).encode())
 
             shownHand = handlist[0]
             shownHand = ' '.join(shownHand)
@@ -808,8 +809,8 @@ def loveCheck(players, handlist, luck, shield, oubliette, myxomatosis, lovers):
 #            s.send("PRIVMSG %s :Your hand is %s " \
 #                   "\r\n" % (players[0], shownHand))
             
-            s.send("PRIVMSG %s :%s, what will you choose? " \
-                   "\r\n" % (CHAN, lovers[1]))
+            s.send(("PRIVMSG %s :%s, what will you choose? " \
+                   "\r\n" % (CHAN, lovers[1])).encode())
 
             shownHand = handlist[1]
             shownHand = ' '.join(shownHand)
@@ -827,10 +828,10 @@ def loveCheck(players, handlist, luck, shield, oubliette, myxomatosis, lovers):
 #            s.send("PRIVMSG %s :Your hand is %s " \
 #                   "\r\n" % (players[otherLoc], shownHand))
 
-            s.send("PRIVMSG %s :%s played %s! " \
-                   "\r\n" % (CHAN, lovers[0], card0))
-            s.send("PRIVMSG %s :%s played %s! " \
-                   "\r\n" % (CHAN, lovers[1], card1))
+            s.send(("PRIVMSG %s :%s played %s! " \
+                   "\r\n" % (CHAN, lovers[0], card0)).encode())
+            s.send(("PRIVMSG %s :%s played %s! " \
+                   "\r\n" % (CHAN, lovers[1], card1)).encode())
 
 # frstr, th bug !!!
             
@@ -840,14 +841,14 @@ def loveCheck(players, handlist, luck, shield, oubliette, myxomatosis, lovers):
                 if move0[:-1] == "th":
                     pen0 = [card0, players[0]]
                 elif move0[:-1] == "frst":
-                    s.send("PRIVMSG %s :Choose one additional " \
-                           "discard \r\n" % CHAN)
+                    s.send(("PRIVMSG %s :Choose one additional " \
+                           "discard \r\n" % CHAN).encode())
 
                     shownHand = handlist[0]
                     shownHand = ' '.join(shownHand)
                             
-                    s.send("PRIVMSG %s :Your hand is %s " \
-                           "\r\n" % (players[0], shownHand))
+                    s.send(("PRIVMSG %s :Your hand is %s " \
+                           "\r\n" % (players[0], shownHand)).encode())
 
                     frstrLoc0 = chooseOne(handlist, players)
                     pen0 = [card0, players[0][handlist[0][frstrLoc0]]]
@@ -860,14 +861,14 @@ def loveCheck(players, handlist, luck, shield, oubliette, myxomatosis, lovers):
                     if move1[:-1] == "th":
                         pen1 = [card1, players[otherLoc]]
                     elif move1[:-1] == "frst":
-                        s.send("PRIVMSG %s :Choose one additional " \
-                               "discard \r\n" % CHAN)
+                        s.send(("PRIVMSG %s :Choose one additional " \
+                               "discard \r\n" % CHAN).encode())
 
                         shownHand = handlist[otherLoc]
                         shownHand = ' '.join(shownHand)
                             
-                        s.send("PRIVMSG %s :Your hand is %s " \
-                               "\r\n" % (players[otherLoc], shownHand))
+                        s.send(("PRIVMSG %s :Your hand is %s " \
+                               "\r\n" % (players[otherLoc], shownHand)).encode())
 
                         frstrLoc1 = chooseOne(handlist, players)
                         pen1 = [card1, players[otherLoc][handlist[otherLoc][frstrLoc1]]]
@@ -884,14 +885,14 @@ def loveCheck(players, handlist, luck, shield, oubliette, myxomatosis, lovers):
                               handlist[otherLoc:] + handlist[0:otherLoc]):
                         return players, ["ocanada"], luck, shield, oubliette, myxomatosis, lovers
 
-                    s.send("PRIVMSG %s :%s and %s will try again next " \
-                           "round. \r\n" % (CHAN, lovers[0], lovers[1]))
+                    s.send(("PRIVMSG %s :%s and %s will try again next " \
+                           "round. \r\n" % (CHAN, lovers[0], lovers[1])).encode())
 
-                    s.send("PRIVMSG %s :Your hand is %s " \
-                           "\r\n" % (players[0], ' '.join(handlist[0])))
-                    s.send("PRIVMSG %s :Your hand is %s " \
+                    s.send(("PRIVMSG %s :Your hand is %s " \
+                           "\r\n" % (players[0], ' '.join(handlist[0]))).encode())
+                    s.send(("PRIVMSG %s :Your hand is %s " \
                            "\r\n" % (players[otherLoc], \
-                                     ' '.join(handlist[otherLoc])))
+                                     ' '.join(handlist[otherLoc]))).encode())
  
                 else:
                     handlistPrime, luckPrime, oubliettePrime, myxomatosisPrime, lovers = penalize(players[otherLoc:] + players[0:otherLoc], handlist[otherLoc:] + handlist[0:otherLoc], pen0, luck[otherLoc:] + luck[0:otherLoc], oubliette[otherLoc:] + oubliette[0:otherLoc], myxomatosis[otherLoc:] + myxomatosis[0:otherLoc], lovers)
@@ -903,28 +904,28 @@ def loveCheck(players, handlist, luck, shield, oubliette, myxomatosis, lovers):
                               handlist[otherLoc:] + handlist[0:otherLoc]):
                         return players, ["ocanada"], luck, shield, oubliette, myxomatosis, lovers
 
-                    s.send("PRIVMSG %s :%s is released. %s will try again " \
-                           "later. \r\n" % (CHAN, lovers[0], lovers[1]))
+                    s.send(("PRIVMSG %s :%s is released. %s will try again " \
+                           "later. \r\n" % (CHAN, lovers[0], lovers[1])).encode())
 
                     #possibly fixed luvr bug? also possibly spurious lol
-                    s.send("PRIVMSG %s :Your hand is %s " \
-                           "\r\n" % (players[0], ' '.join(handlist[0])))
-                    s.send("PRIVMSG %s :Your hand is %s " \
+                    s.send(("PRIVMSG %s :Your hand is %s " \
+                           "\r\n" % (players[0], ' '.join(handlist[0]))).encode())
+                    s.send(("PRIVMSG %s :Your hand is %s " \
                            "\r\n" % (players[otherLoc], \
-                                     ' '.join(handlist[otherLoc])))
+                                     ' '.join(handlist[otherLoc]))).encode())
                     
                     lovers = [lovers[1]]
 
-                    s.send("PRIVMSG %s :The love was passed on! \r\n"\
-                           "" % CHAN)
+                    s.send(("PRIVMSG %s :The love was passed on! \r\n"\
+                           "" % CHAN).encode())
 
                     handlist[1] = handlist[1] + ["\x0301,04luvr\x03"]
                     
-                    s.send("PRIVMSG %s :Your hand is %s " \
+                    s.send(("PRIVMSG %s :Your hand is %s " \
                            "\r\n" % (players[otherLoc], \
-                                     ' '.join(handlist[otherLoc])))
-                    s.send("PRIVMSG %s :Your hand is %s " \
-                           "\r\n" % (players[1], ' '.join(handlist[1])))
+                                     ' '.join(handlist[otherLoc]))).encode())
+                    s.send(("PRIVMSG %s :Your hand is %s " \
+                           "\r\n" % (players[1], ' '.join(handlist[1]))).encode())
                     
             else:
 
@@ -934,14 +935,14 @@ def loveCheck(players, handlist, luck, shield, oubliette, myxomatosis, lovers):
                     if move1[:-1] == "th":
                         pen1 = [card1, players[otherLoc]]
                     elif move1[:-1] == "frstr":
-                        s.send("PRIVMSG %s :Choose one additional " \
-                               "discard \r\n" % CHAN)
+                        s.send(("PRIVMSG %s :Choose one additional " \
+                               "discard \r\n" % CHAN).encode())
 
                         shownHand = handlist[otherLoc]
                         shownHand = ' '.join(shownHand)
                             
-                        s.send("PRIVMSG %s :Your hand is %s " \
-                               "\r\n" % (players[otherLoc], shownHand))
+                        s.send(("PRIVMSG %s :Your hand is %s " \
+                               "\r\n" % (players[otherLoc], shownHand)).encode())
 
                         frstrLoc1 = chooseOne(handlist, players)
                         pen1 = [card1, players[otherLoc][handlist[otherLoc][frstrLoc1]]]
@@ -956,24 +957,24 @@ def loveCheck(players, handlist, luck, shield, oubliette, myxomatosis, lovers):
                               handlist[otherLoc:] + handlist[0:otherLoc]):
                         return players, ["ocanada"], luck, shield, oubliette, myxomatosis, lovers
 
-                    s.send("PRIVMSG %s :%s is released. %s will try again " \
-                           "later. \r\n" % (CHAN, lovers[1], lovers[0]))
+                    s.send(("PRIVMSG %s :%s is released. %s will try again " \
+                           "later. \r\n" % (CHAN, lovers[1], lovers[0])).encode())
 
                     lovers = [lovers[0]]
 
-                    s.send("PRIVMSG %s :The love was passed on! \r\n"\
-                           "" % CHAN)
+                    s.send(("PRIVMSG %s :The love was passed on! \r\n"\
+                           "" % CHAN).encode())
                     handlist[1] = handlist[1] + ["\x0301,04luvr\x03"]
 
-                    s.send("PRIVMSG %s :Your hand is %s " \
-                           "\r\n" % (players[0], ' '.join(handlist[0])))
-                    s.send("PRIVMSG %s :Your hand is %s " \
-                           "\r\n" % (players[1], ' '.join(handlist[1])))
+                    s.send(("PRIVMSG %s :Your hand is %s " \
+                           "\r\n" % (players[0], ' '.join(handlist[0]))).encode())
+                    s.send(("PRIVMSG %s :Your hand is %s " \
+                           "\r\n" % (players[1], ' '.join(handlist[1]))).encode())
                     
                 else:
 
-                    s.send("PRIVMSG %s :%s and %s are released. " \
-                           "\r\n" % (CHAN, lovers[0], lovers[1]))
+                    s.send(("PRIVMSG %s :%s and %s are released. " \
+                           "\r\n" % (CHAN, lovers[0], lovers[1])).encode())
                     lovers = []
 
                     if wincon(players, handlist):
@@ -1000,8 +1001,8 @@ def execMove(move, cardloc, color, handlist, players, luck, shield, myxomatosis,
 
     discard = handlist[0][cardloc]
     handlist[0] = handlist[0][0:cardloc] + handlist[0][cardloc + 1:]
-    s.send("PRIVMSG %s :The top of the discard pile is " \
-           "%s. \r\n" % (CHAN, discard))
+    s.send(("PRIVMSG %s :The top of the discard pile is " \
+           "%s. \r\n" % (CHAN, discard)).encode())
     stateColor(color)
 
     if move[:-1] == "exe":
@@ -1009,34 +1010,34 @@ def execMove(move, cardloc, color, handlist, players, luck, shield, myxomatosis,
         if wincon(players, handlist):
             return "ocanada", cardloc, color, handlist, players, luck, shield, myxomatosis, oubliette, queue, qtime, discard, penalty, lovers
 
-        s.send("PRIVMSG %s :Choose any additional card to play" \
-               " \r\n" % CHAN)
+        s.send(("PRIVMSG %s :Choose any additional card to play" \
+               " \r\n" % CHAN).encode())
 
         shownHand = handlist[0]
         shownHand = ' '.join(shownHand)
                             
-        s.send("PRIVMSG %s :Your hand is %s " \
-               "\r\n" % (players[0], shownHand))
+        s.send(("PRIVMSG %s :Your hand is %s " \
+               "\r\n" % (players[0], shownHand)).encode())
 
         suppLoc = chooseOne(handlist, players)
         move2 = stripCard(handlist[0][suppLoc])
 
         if move2[-1:] == 'w':
-            s.send("PRIVMSG %s :Choose the color. \r\n" % CHAN)
+            s.send(("PRIVMSG %s :Choose the color. \r\n" % CHAN).encode())
             color = colorChoice(user)
 
             if move2[:-1] == 'w':
-                s.send("PRIVMSG %s :Choose the color. \r\n" % CHAN)
+                s.send(("PRIVMSG %s :Choose the color. \r\n" % CHAN).encode())
                 color = colorChoice(user)
 
             if move2[:-1] == 'wwww':
-                s.send("PRIVMSG %s :Choose the color. \r\n" % CHAN)
+                s.send(("PRIVMSG %s :Choose the color. \r\n" % CHAN).encode())
                 color = colorChoice(user)
-                s.send("PRIVMSG %s :Choose the color. \r\n" % CHAN)
+                s.send(("PRIVMSG %s :Choose the color. \r\n" % CHAN).encode())
                 color = colorChoice(user)
-                s.send("PRIVMSG %s :Choose the color. \r\n" % CHAN)
+                s.send(("PRIVMSG %s :Choose the color. \r\n" % CHAN).encode())
                 color = colorChoice(user)
-                s.send("PRIVMSG %s :Choose the color. \r\n" % CHAN)
+                s.send(("PRIVMSG %s :Choose the color. \r\n" % CHAN).encode())
                 color = colorChoice(user)
 
         if move2[-1:] != 'w':
@@ -1052,65 +1053,65 @@ def execMove(move, cardloc, color, handlist, players, luck, shield, myxomatosis,
         if wincon(players, handlist):
             return "ocanada", cardloc, color, handlist, players, luck, shield, myxomatosis, oubliette, queue, qtime, discard, penalty, lovers
 
-        s.send("PRIVMSG %s :Choose one additional " \
-               "discard \r\n" % CHAN)
+        s.send(("PRIVMSG %s :Choose one additional " \
+               "discard \r\n" % CHAN).encode())
 
         shownHand = handlist[0]
         shownHand = ' '.join(shownHand)
                             
-        s.send("PRIVMSG %s :Your hand is %s " \
-               "\r\n" % (players[0], shownHand))
+        s.send(("PRIVMSG %s :Your hand is %s " \
+               "\r\n" % (players[0], shownHand)).encode())
         
         suppLoc = chooseOne(handlist, players)
         penalty = penalty + [discard]
         penalty = penalty + [handlist[0][suppLoc]]
-        s.send("PRIVMSG %s :Penalty list is %s " \
-               "\r\n" % (CHAN, ' '.join(penalty)))
+        s.send(("PRIVMSG %s :Penalty list is %s " \
+               "\r\n" % (CHAN, ' '.join(penalty))).encode())
         handlist[0] = handlist[0][0:suppLoc] + handlist[0][suppLoc + 1:]
                         
     elif isAggressive(move):
         penalty = penalty + [discard]
-        s.send("PRIVMSG %s :Penalty list is %s " \
-               "\r\n" % (CHAN, ' '.join(penalty)))
+        s.send(("PRIVMSG %s :Penalty list is %s " \
+               "\r\n" % (CHAN, ' '.join(penalty))).encode())
 
     elif move[:-1] == "th":
         penalty = penalty + [discard]
         penalty = penalty + [players[0]]
-        s.send("PRIVMSG %s :Penalty list is %s " \
-               "\r\n" % (CHAN, ' '.join(penalty)))
+        s.send(("PRIVMSG %s :Penalty list is %s " \
+               "\r\n" % (CHAN, ' '.join(penalty))).encode())
                             
     elif move[:-1] == "bpl" and len(penalty) > 0:
         penalty = penalty + [discard]
-        s.send("PRIVMSG %s :Penalty list is %s " \
-               "\r\n" % (CHAN, ' '.join(penalty)))
+        s.send(("PRIVMSG %s :Penalty list is %s " \
+               "\r\n" % (CHAN, ' '.join(penalty))).encode())
 
     elif move[:-1] == "shld":
         if (len(penalty) > 0):
-            s.send("PRIVMSG %s :%s's shield deflected the"\
-                   " penalty! \r\n" % (CHAN, players[0]))
-            s.send("PRIVMSG %s :Penalty list is %s " \
-                   "\r\n" % (CHAN, ' '.join(penalty)))
+            s.send(("PRIVMSG %s :%s's shield deflected the"\
+                   " penalty! \r\n" % (CHAN, players[0])).encode())
+            s.send(("PRIVMSG %s :Penalty list is %s " \
+                   "\r\n" % (CHAN, ' '.join(penalty))).encode())
         else:
-            s.send("PRIVMSG %s :%s is now shielded! " \
-                   "\r\n" % (CHAN, players[0]))
+            s.send(("PRIVMSG %s :%s is now shielded! " \
+                   "\r\n" % (CHAN, players[0])).encode())
             shield[0] = shield[0] + 1
                             
     elif shield[0] > 0 and len(penalty) > 0:
-        s.send("PRIVMSG %s :%s's shield deflected the " \
-               "penalty! \r\n" % (CHAN, players[0]))
+        s.send(("PRIVMSG %s :%s's shield deflected the " \
+               "penalty! \r\n" % (CHAN, players[0])).encode())
         shield[0] = shield[0] - 1
-        s.send("PRIVMSG %s :Penalty list is %s " \
-               "\r\n" % (CHAN, ' '.join(penalty)))
+        s.send(("PRIVMSG %s :Penalty list is %s " \
+               "\r\n" % (CHAN, ' '.join(penalty))).encode())
                             
     elif (len(penalty) > 0):
-        s.send("PRIVMSG %s :%s incurred the penalty! " \
-               "\r\n" % (CHAN, players[0]))
+        s.send(("PRIVMSG %s :%s incurred the penalty! " \
+               "\r\n" % (CHAN, players[0])).encode())
         handlist, luck, oubliette, myxomatosis, lovers = penalize(players, handlist, penalty, luck, oubliette, myxomatosis, lovers)
         penalty = []
 
     if move[:-1] == "dall":
-        s.send("PRIVMSG %s :All cards of the same color " \
-               "discarded! \r\n" % CHAN)
+        s.send(("PRIVMSG %s :All cards of the same color " \
+               "discarded! \r\n" % CHAN).encode())
         loc = 0
         while (loc < len(handlist[0])):
             if stripCard(handlist[0][loc])[-1:] == color:
@@ -1124,18 +1125,18 @@ def execMove(move, cardloc, color, handlist, players, luck, shield, myxomatosis,
         if wincon(players, handlist):
             return "ocanada", cardloc, color, handlist, players, luck, shield, myxomatosis, oubliette, queue, qtime, discard, penalty, lovers
         
-        s.send("PRIVMSG %s :Choose one additional " \
-               "discard \r\n" % CHAN)
+        s.send(("PRIVMSG %s :Choose one additional " \
+               "discard \r\n" % CHAN).encode())
 
         shownHand = handlist[0]
         shownHand = ' '.join(shownHand)
         
-        s.send("PRIVMSG %s :Your hand is %s " \
-               "\r\n" % (players[0], shownHand))
+        s.send(("PRIVMSG %s :Your hand is %s " \
+               "\r\n" % (players[0], shownHand)).encode())
         suppLoc = chooseOne(handlist, players)
         queue = queue + [handlist[0][suppLoc]]
         qtime = qtime + (2 * len(players) + 1 - len(queue))
-        s.send("PRIVMSG %s :Job submitted. \r\n" % CHAN)
+        s.send(("PRIVMSG %s :Job submitted. \r\n" % CHAN).encode())
         handlist[0] = handlist[0][0:suppLoc] + \
                       handlist[0][suppLoc + 1:]
 
@@ -1143,14 +1144,14 @@ def execMove(move, cardloc, color, handlist, players, luck, shield, myxomatosis,
         if wincon(players, handlist):
             return "ocanada", cardloc, color, handlist, players, luck, shield, myxomatosis, oubliette, queue, qtime, discard, penalty, lovers
         
-        s.send("PRIVMSG %s :Choose one additional " \
-               "card \r\n" % CHAN)
+        s.send(("PRIVMSG %s :Choose one additional " \
+               "card \r\n" % CHAN).encode())
 
         shownHand = handlist[0]
         shownHand = ' '.join(shownHand)
         
-        s.send("PRIVMSG %s :Your hand is %s " \
-               "\r\n" % (players[0], shownHand))
+        s.send(("PRIVMSG %s :Your hand is %s " \
+               "\r\n" % (players[0], shownHand)).encode())
 
         suppLoc = chooseOne(handlist, players)
 
@@ -1162,8 +1163,8 @@ def execMove(move, cardloc, color, handlist, players, luck, shield, myxomatosis,
         handlist[0][suppLoc] = ''.join(temp)
         
     if move[:-1] == "rv":
-        s.send("PRIVMSG %s :Order of play reversed! " \
-               "\r\n" % CHAN)
+        s.send(("PRIVMSG %s :Order of play reversed! " \
+               "\r\n" % CHAN).encode())
 
         handlist, myxomatosis = myxoCheck(handlist, myxomatosis)
         handlist = plagueCheck(handlist)
@@ -1174,8 +1175,8 @@ def execMove(move, cardloc, color, handlist, players, luck, shield, myxomatosis,
         if wincon(players, handlist):
             return "ocanada", cardloc, color, handlist, players, luck, shield, myxomatosis, oubliette, queue, qtime, discard, penalty, lovers
         
-        s.send("PRIVMSG %s :Your hand is %s " \
-               "\r\n" % (players[0], shownHand))
+        s.send(("PRIVMSG %s :Your hand is %s " \
+               "\r\n" % (players[0], shownHand)).encode())
 
         players.reverse()
         handlist.reverse()
@@ -1186,22 +1187,22 @@ def execMove(move, cardloc, color, handlist, players, luck, shield, myxomatosis,
         reverse = True
         
     if move[:-1] == "shd":
-        s.send("PRIVMSG %s :The deck has been shuffled!" \
-               "\r\n" % CHAN)
+        s.send(("PRIVMSG %s :The deck has been shuffled!" \
+               "\r\n" % CHAN).encode())
         rand = random.randint(1, 20)
         if rand < 4:
-            s.send("PRIVMSG %s :You feel unlucky today" \
-                   "... \r\n" % CHAN)
+            s.send(("PRIVMSG %s :You feel unlucky today" \
+                   "... \r\n" % CHAN).encode())
             luck[0] = luck[0] - 1
         elif rand < 8:
             True
         elif rand < 15:
-            s.send("PRIVMSG %s :You feel somewhat lucky " \
-                   "today. \r\n" % CHAN)
+            s.send(("PRIVMSG %s :You feel somewhat lucky " \
+                   "today. \r\n" % CHAN).encode())
             luck[0] = luck[0] + 1
         else:
-            s.send("PRIVMSG %s :You feel very lucky " \
-                   "today! \r\n" % CHAN)
+            s.send(("PRIVMSG %s :You feel very lucky " \
+                   "today! \r\n" % CHAN).encode())
             luck[0] = luck[0] + 2
 
     if move[:-1] == "sap":
@@ -1209,14 +1210,14 @@ def execMove(move, cardloc, color, handlist, players, luck, shield, myxomatosis,
         shownHand = handlist[0]
         shownHand = ' '.join(shownHand)
                             
-        s.send("PRIVMSG %s :Your hand is %s " \
-               "\r\n" % (players[0], shownHand))
+        s.send(("PRIVMSG %s :Your hand is %s " \
+               "\r\n" % (players[0], shownHand)).encode())
         
         selfPen = selfPenalize(handlist, players)
         if selfPen == ["ocanada"]:
             return "ocanada", cardloc, color, handlist, players, luck, shield, myxomatosis, oubliette, queue, qtime, discard, penalty, lovers
-        s.send("PRIVMSG %s :%s incurred the penalty! " \
-               "\r\n" % (CHAN, players[0]))
+        s.send(("PRIVMSG %s :%s incurred the penalty! " \
+               "\r\n" % (CHAN, players[0])).encode())
         handlist, luck, oubliette, myxomatosis, lovers = penalize(players, handlist, selfPen, luck, oubliette, myxomatosis, lovers)
 
     if wincon(players, handlist):
@@ -1227,7 +1228,7 @@ def execMove(move, cardloc, color, handlist, players, luck, shield, myxomatosis,
         if qtime == 0:
             for item in queue:
                 handlist[0] = handlist[0] + [item]
-                s.send("PRIVMSG %s :Job complete. \r\n" % CHAN)
+                s.send(("PRIVMSG %s :Job complete. \r\n" % CHAN).encode())
                 queue = []
 
 
@@ -1240,8 +1241,8 @@ def execMove(move, cardloc, color, handlist, players, luck, shield, myxomatosis,
         shownHand = handlist[0]
         shownHand = ' '.join(shownHand)
                             
-        s.send("PRIVMSG %s :Your hand is %s " \
-               "\r\n" % (players[0], shownHand))
+        s.send(("PRIVMSG %s :Your hand is %s " \
+               "\r\n" % (players[0], shownHand)).encode())
 
     if not reverse:
         players = players[1:] + [players[0]]
@@ -1254,8 +1255,8 @@ def execMove(move, cardloc, color, handlist, players, luck, shield, myxomatosis,
         reverse = False
 
     if move[:-1] == "sk":
-        s.send("PRIVMSG %s :%s has been skipped! "\
-               "\r\n" % (CHAN, players[0]))
+        s.send(("PRIVMSG %s :%s has been skipped! "\
+               "\r\n" % (CHAN, players[0])).encode())
         players = players[1:] + [players[0]]
         handlist = handlist[1:] + [handlist[0]]
         luck = luck[1:] + [luck[0]]
@@ -1264,8 +1265,8 @@ def execMove(move, cardloc, color, handlist, players, luck, shield, myxomatosis,
         myxomatosis = myxomatosis[1:] + [myxomatosis[0]]
 
     while oubliette[0] > 0:
-        s.send("PRIVMSG %s :%s is in the oubliette! "\
-               "\r\n" % (CHAN, players[0]))
+        s.send(("PRIVMSG %s :%s is in the oubliette! "\
+               "\r\n" % (CHAN, players[0])).encode())
         oubliette[0] = oubliette[0] - 1
         colors = ['b', 'r', 'g', 'y', 'w', 'k', 'p']
         for i in range(len(colors)):
@@ -1283,16 +1284,16 @@ def execMove(move, cardloc, color, handlist, players, luck, shield, myxomatosis,
     if handlist == ["ocanada"]:
         return "ocanada", cardloc, color, handlist, players, luck, shield, myxomatosis, oubliette, queue, qtime, discard, penalty, lovers
                         
-    s.send("PRIVMSG %s :%s, what will you play? " \
-           "\r\n" % (CHAN, players[0]))
+    s.send(("PRIVMSG %s :%s, what will you play? " \
+           "\r\n" % (CHAN, players[0])).encode())
 
     return move, cardloc, color, handlist, players, luck, shield, myxomatosis, oubliette, queue, qtime, discard, penalty, lovers
             
 def unoBEARS(players):
-    s.send("PRIVMSG %s :Welcome to UnoBEARS! Type the card you'd like " \
-           "to play. \r\n" % CHAN)
-    s.send("PRIVMSG %s :Type draw to draw a card. Type UNO when you or " \
-           "another player has one card left. \r\n" % CHAN)
+    s.send(("PRIVMSG %s :Welcome to UnoBEARS! Type the card you'd like " \
+           "to play. \r\n" % CHAN).encode())
+    s.send(("PRIVMSG %s :Type draw to draw a card. Type UNO when you or " \
+           "another player has one card left. \r\n" % CHAN).encode())
 
     luck = [0] * len(players)
     shield = [0] * len(players)
@@ -1307,8 +1308,8 @@ def unoBEARS(players):
     qtime = 0
     
     discard = draw(luck)
-    s.send("PRIVMSG %s :The top of the discard pile is %s. " \
-           "\r\n" % (CHAN, discard))
+    s.send(("PRIVMSG %s :The top of the discard pile is %s. " \
+           "\r\n" % (CHAN, discard)).encode())
     if stripCard(discard)[-1:] == 'w':
         rand = random.randint(1, 4)
         if rand == 1:
@@ -1329,28 +1330,28 @@ def unoBEARS(players):
         plhand = [draw(luck)] + [draw(luck)] + [draw(luck)] + [draw(luck)]  + \
                  [draw(luck)] + [draw(luck)] + [draw(luck)]
         handlist = handlist + [plhand]
-        s.send("PRIVMSG %s :Your hand is %s " \
-               "\r\n" % (players[i], ' '.join(handlist[i])))
+        s.send(("PRIVMSG %s :Your hand is %s " \
+               "\r\n" % (players[i], ' '.join(handlist[i]))).encode())
 
     stateHandSizes(players, handlist)
     
-    s.send("PRIVMSG %s :%s, what will you play? \r\n" % (CHAN, players[0]))
+    s.send(("PRIVMSG %s :%s, what will you play? \r\n" % (CHAN, players[0])).encode())
 
     readbuffer = ""
     penalty = []
     
     while 1:
-        readbuffer = readbuffer + s.recv(1024)
-        temp = string.split(readbuffer, "\n")
+        readbuffer = readbuffer + s.recv(1024).decode()
+        temp = readbuffer.split("\n")
         readbuffer = temp.pop()
 
         for line in temp:
-            line = string.rstrip(line)
-            line = string.split(line)
-            print line
+            line = line.rstrip()
+            line = line.split()
+            print(line)
 
             if (line[0] == "PING"):
-                s.send("PONG %s\r\n" % line[1])
+                s.send(("PONG %s\r\n" % line[1]).encode())
             elif 'PRIVMSG' in line:
                 user = line[0].lstrip(':')
                 user = user.split('!')[0]
@@ -1358,12 +1359,12 @@ def unoBEARS(players):
                 
                 if (user == players[0] and move == 'draw') or \
                    (user == players[0] and move == 'd'):
-                    s.send("PRIVMSG %s :%s draws a card. " \
-                           "\r\n" % (CHAN, players[0]))
+                    s.send(("PRIVMSG %s :%s draws a card. " \
+                           "\r\n" % (CHAN, players[0])).encode())
 
                     if len(handlist[0]) >= 30:
-                        s.send("PRIVMSG %s :%s exceeds the maximum " \
-                           "hand size. \r\n" % (CHAN, players[0]))
+                        s.send(("PRIVMSG %s :%s exceeds the maximum " \
+                           "hand size. \r\n" % (CHAN, players[0])).encode())
                     
                         handlist[0] = handlist[0][0:29] + [draw(luck)]
 
@@ -1376,28 +1377,28 @@ def unoBEARS(players):
                         luck[0] = luck[0] + 1
 
                     if shield[0] > 0 and len(penalty) > 0:
-                        s.send("PRIVMSG %s :%s's shield deflected the " \
-                               "penalty! \r\n" % (CHAN, players[0]))
+                        s.send(("PRIVMSG %s :%s's shield deflected the " \
+                               "penalty! \r\n" % (CHAN, players[0])).encode())
                         shield[0] = shield[0] - 1
-                        s.send("PRIVMSG %s :Penalty list is %s " \
-                               "\r\n" % (CHAN, ' '.join(penalty)))
+                        s.send(("PRIVMSG %s :Penalty list is %s " \
+                               "\r\n" % (CHAN, ' '.join(penalty))).encode())
 
                         
                     elif (len(penalty) > 0):
-                        s.send("PRIVMSG %s :%s incurred the penalty! " \
-                               "\r\n" % (CHAN, players[0]))
+                        s.send(("PRIVMSG %s :%s incurred the penalty! " \
+                               "\r\n" % (CHAN, players[0])).encode())
                         handlist, luck, oubliette, myxomatosis, lovers = penalize(players, handlist, penalty, luck, oubliette, myxomatosis, lovers)
                         penalty = []
 
                     shownHand = handlist[0]
                     shownHand = ' '.join(shownHand)
                             
-                    s.send("PRIVMSG %s :Your hand is %s " \
-                           "\r\n" % (players[0], shownHand))
+                    s.send(("PRIVMSG %s :Your hand is %s " \
+                           "\r\n" % (players[0], shownHand)).encode())
 
                     while oubliette[0] > 0:
-                        s.send("PRIVMSG %s :%s is in the oubliette! "\
-                               "\r\n" % (CHAN, players[0]))
+                        s.send(("PRIVMSG %s :%s is in the oubliette! "\
+                               "\r\n" % (CHAN, players[0])).encode())
                         oubliette[0] = oubliette[0] - 1
                         for i in range(len(colors)):
                             if myxomatosis[0][i] > 0:
@@ -1415,27 +1416,27 @@ def unoBEARS(players):
                     if handlist == ["ocanada"]:
                         return
 
-                    s.send("PRIVMSG %s :%s, what will you play? " \
-                           "\r\n" % (CHAN, players[0]))
+                    s.send(("PRIVMSG %s :%s, what will you play? " \
+                           "\r\n" % (CHAN, players[0])).encode())
 
                 cardloc = cardInHand(move, handlist[0])
                 if user == players[0] and cardloc + 1:
                     if move[-1:] == 'w':
-                        s.send("PRIVMSG %s :Choose the color. \r\n" % CHAN)
+                        s.send(("PRIVMSG %s :Choose the color. \r\n" % CHAN).encode())
                         color = colorChoice(user)
 
                         if move[:-1] == 'w':
-                            s.send("PRIVMSG %s :Choose the color. \r\n" % CHAN)
+                            s.send(("PRIVMSG %s :Choose the color. \r\n" % CHAN).encode())
                             color = colorChoice(user)
 
                         if move[:-1] == 'wwww':
-                            s.send("PRIVMSG %s :Choose the color. \r\n" % CHAN)
+                            s.send(("PRIVMSG %s :Choose the color. \r\n" % CHAN).encode())
                             color = colorChoice(user)
-                            s.send("PRIVMSG %s :Choose the color. \r\n" % CHAN)
+                            s.send(("PRIVMSG %s :Choose the color. \r\n" % CHAN).encode())
                             color = colorChoice(user)
-                            s.send("PRIVMSG %s :Choose the color. \r\n" % CHAN)
+                            s.send(("PRIVMSG %s :Choose the color. \r\n" % CHAN).encode())
                             color = colorChoice(user)
-                            s.send("PRIVMSG %s :Choose the color. \r\n" % CHAN)
+                            s.send(("PRIVMSG %s :Choose the color. \r\n" % CHAN).encode())
                             color = colorChoice(user)
 
                         move, cardloc, color, handlist, players, luck, shield, myxomatosis, oubliette, queue, qtime, discard, penalty, lovers = execMove(move, cardloc, color, handlist, players, luck, shield, myxomatosis, oubliette, queue, qtime, discard, penalty, lovers)
@@ -1453,62 +1454,62 @@ def unoBEARS(players):
 
                     elif move[-1:] == 'p':
                         color = 'p'
-                        s.send("PRIVMSG %s :Color forced to purple! " \
-                               "\r\n" % CHAN)
+                        s.send(("PRIVMSG %s :Color forced to purple! " \
+                               "\r\n" % CHAN).encode())
                         move, cardloc, color, handlist, players, luck, shield, myxomatosis, oubliette, queue, qtime, discard, penalty, lovers = execMove(move, cardloc, color, handlist, players, luck, shield, myxomatosis, oubliette, queue, qtime, discard, penalty, lovers)
                         
                     else:
-                        s.send("PRIVMSG %s :Invalid move. \r\n" % CHAN)
+                        s.send(("PRIVMSG %s :Invalid move. \r\n" % CHAN).encode())
 
                 if move == "ocanada" or move == "quit":
-                    s.send("PRIVMSG %s :Game quit. \r\n" % CHAN)
+                    s.send(("PRIVMSG %s :Game quit. \r\n" % CHAN).encode())
                     return
                     
 def unoSetup(host):
     players = [host]
-    s.send("PRIVMSG %s :UnoBEARS ver. &7 \r\n" % CHAN)
-    s.send("PRIVMSG %s :by D. Eepthought, D. Oorbot, et al. \r\n" % CHAN)
-    s.send("PRIVMSG %s :Host is %s. Type \"go\" to start. \r\n" % (CHAN, host))
-    s.send("PRIVMSG %s :Type \"help\" for some documentation. \r\n" % CHAN)
-    s.send("PRIVMSG %s :Waiting for more players... \r\n" % CHAN)
+    s.send(("PRIVMSG %s :UnoBEARS ver. &7 \r\n" % CHAN).encode())
+    s.send(("PRIVMSG %s :by D. Eepthought, D. Oorbot, et al. \r\n" % CHAN).encode())
+    s.send(("PRIVMSG %s :Host is %s. Type \"go\" to start. \r\n" % (CHAN, host)).encode())
+    s.send(("PRIVMSG %s :Type \"help\" for some documentation. \r\n" % CHAN).encode())
+    s.send(("PRIVMSG %s :Waiting for more players... \r\n" % CHAN).encode())
 
     readbuffer = ""
     
     while 1:
-        readbuffer = readbuffer + s.recv(1024)
-        temp = string.split(readbuffer, "\n")
+        readbuffer = readbuffer + s.recv(1024).decode()
+        temp = readbuffer.split("\n")
         readbuffer = temp.pop()
 
         for line in temp:
-            line = string.rstrip(line)
-            line = string.split(line)
-            print line
+            line = line.rstrip()
+            line = line.split()
+            print(line)
 
             if (line[0] == "PING"):
-                s.send("PONG %s\r\n" % line[1])
+                s.send(("PONG %s\r\n" % line[1]).encode())
             elif 'PRIVMSG' in line:
                 user = line[0].lstrip(':')
                 user = user.split('!')[0]
                 if (line[3] == ':\\play'):
                     players = players + [user]
                     current = ', '.join(players)
-                    s.send("PRIVMSG %s :Players are %s \r\n" % (CHAN, current))
+                    s.send(("PRIVMSG %s :Players are %s \r\n" % (CHAN, current)).encode())
                 elif (line[3] == ':quit') and user == host:
-                    s.send("PRIVMSG %s :Game quit. \r\n" % CHAN)
+                    s.send(("PRIVMSG %s :Game quit. \r\n" % CHAN).encode())
                     return
                 elif (line[3] == ':help') and user == host:
-                    s.send("PRIVMSG %s :UnoBears documentation, v1.0 \r\n" % CHAN)
-                    s.send("PRIVMSG %s :UnoBears functions basically like standard Uno, but with some differences. \r\n" % CHAN)
-                    s.send("PRIVMSG %s :Players start with 7 cards. BearsBot will PM you your hand whenever it changes. \r\n" % CHAN)
-                    s.send("PRIVMSG %s :You can play any card that matches the color or species (the part that isn't color) of the top card. \r\n" % CHAN)
-                    s.send("PRIVMSG %s :You can also play any wild or purple card at any time. Any color can be played on purple. \r\n" % CHAN)
-                    s.send("PRIVMSG %s :Cards like d2 (draw 2) that affect another player in some way get added to the penalty list. \r\n" % CHAN)
-                    s.send("PRIVMSG %s :If there are cards in the penalty list, you must play another such card or you take all the penalties. \r\n" % CHAN)
-                    s.send("PRIVMSG %s :The cards that work are most of the ones that aren't numbers, rv (reverse), or sk (skip). \r\n" % CHAN)
+                    s.send(("PRIVMSG %s :UnoBears documentation, v1.0 \r\n" % CHAN).encode())
+                    s.send(("PRIVMSG %s :UnoBears functions basically like standard Uno, but with some differences. \r\n" % CHAN).encode())
+                    s.send(("PRIVMSG %s :Players start with 7 cards. BearsBot will PM you your hand whenever it changes. \r\n" % CHAN).encode())
+                    s.send(("PRIVMSG %s :You can play any card that matches the color or species (the part that isn't color) of the top card. \r\n" % CHAN).encode())
+                    s.send(("PRIVMSG %s :You can also play any wild or purple card at any time. Any color can be played on purple. \r\n" % CHAN).encode())
+                    s.send(("PRIVMSG %s :Cards like d2 (draw 2) that affect another player in some way get added to the penalty list. \r\n" % CHAN).encode())
+                    s.send(("PRIVMSG %s :If there are cards in the penalty list, you must play another such card or you take all the penalties. \r\n" % CHAN).encode())
+                    s.send(("PRIVMSG %s :The cards that work are most of the ones that aren't numbers, rv (reverse), or sk (skip). \r\n" % CHAN).encode())
                     # s.send("PRIVMSG %s :You can also play a shield to avoid taking penalties. \r\n" % CHAN)
-                    s.send("PRIVMSG %s :Like in standard Uno, the cards are mostly numbers, along with skip, reverse, wild, draw 2, and draw 4. \r\n" % CHAN)
-                    s.send("PRIVMSG %s :There are also some other cards, which do other things. \r\n" % CHAN)
-                    s.send("PRIVMSG %s :You win if you get rid of all of your cards. Good luck! \r\n" % CHAN)
+                    s.send(("PRIVMSG %s :Like in standard Uno, the cards are mostly numbers, along with skip, reverse, wild, draw 2, and draw 4. \r\n" % CHAN).encode())
+                    s.send(("PRIVMSG %s :There are also some other cards, which do other things. \r\n" % CHAN).encode())
+                    s.send(("PRIVMSG %s :You win if you get rid of all of your cards. Good luck! \r\n" % CHAN).encode())
                 elif (line[3] == ':go') and user == host:
                     unoBEARS(players)
                     return
